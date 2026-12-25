@@ -1,0 +1,5 @@
+.env
+private/
+audio/
+results/
+__pycache__/
