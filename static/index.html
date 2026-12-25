@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saybotage</title>
+<style>
+body{background:#111;color:#f4f4f4;font:17px system-ui,sans-serif;max-width:40rem;margin:auto;padding:1rem}
+h1{font-size:3rem;margin:.2rem 0;letter-spacing:-2px}h1 span{color:#ff4d2e}
+button,select,textarea{font:inherit;border-radius:8px;border:1px solid #555;background:#222;color:#fff;padding:.5rem .7rem;margin:.2rem}
+textarea{width:100%;box-sizing:border-box}#go{background:#ff4d2e;border:0;font-weight:700;width:100%;font-size:1.3rem}
+#result{display:none;border:2px solid #444;border-radius:12px;padding:1rem;margin-top:1rem}li{margin-bottom:.8rem}small{color:#aaa}
+</style>
+<h1>Say<span>botage</span></h1><p>Make the voice crack. Drop a word, mangle a number, kill the mood.</p>
+<div id="levels"></div><select id="lang"></select><div id="tags"></div>
+<div><button id="mic">🎙️ Speak it</button><button id="tr">🌐 Translate</button><button id="mean">😈 Make it nastier</button>
+<button id="snapb">📸 Snap a document</button><input type="file" id="file" accept="image/png,image/jpeg,application/pdf" hidden></div>
+<textarea id="text" rows="4" maxlength="500" placeholder="Write something cruel..."></textarea>
+<button id="go">SABOTAGE IT</button>
+<div id="result"><h2 id="verdict"></h2><audio id="audio" controls></audio><p id="detail"></p><p>You decide:</p><div id="votes"></div></div>
+<h2>Crack Book</h2><ul id="book"></ul><small>Voices are AI-generated. Built with Sarvam.</small>
+<script>
+const $=id=>document.getElementById(id);let last;
+const button=(label,fn,parent)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$(parent).append(b)};
+const post=async(url,body)=>{const r=await fetch(url,{method:'POST',body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const levels={"Number crunch":"Pay ₹1,25,000 by 03/04 at 17:45. OTP 4071.","Tongue twister":"She sells sea shells while the sixth sick sheikh's sheep sleeps.","Switcheroo":"Bro the meeting cancel ho gaya, please WhatsApp kar do ASAP.","Address hell":"H.No. 8-2-293/A, 3rd Cross, Dr. Ambedkar St., near St. Mary's."};
+for(const[name,line]of Object.entries(levels))button(name,()=>$('text').value=line,'levels');
+fetch('/config').then(r=>r.json()).then(c=>{for(const l of c.langs)$('lang').add(new Option(l,l));for(const t of c.tags)button(t,()=>{const x=$('text');x.setRangeText(t,x.selectionStart,x.selectionEnd,'end');x.focus()},'tags')});
+for(const[v,label]of[["survived","It survived"],["wrong_words","Wrong words"],["wrong_mood","Wrong mood"],["read_tag","Read a tag aloud"],["weird_audio","Weird audio"]])
+ button(label,async()=>{if(!last)return;await post('/vote',{id:last,verdict:v});last=null;$('detail').textContent='Logged.';book()},'votes');
+$('go').onclick=async()=>{$('go').disabled=true;$('go').textContent='Attacking...';
+ try{const a=await post('/attack',{text:$('text').value,lang:$('lang').value});last=a.id;$('result').style.display='block';
+  $('verdict').textContent=a.suspect?'💥 POSSIBLE CRACK':'🛡️ SURVIVED (so far)';$('audio').src='/audio/'+a.id+'.wav';$('audio').play().catch(()=>{});
+  $('detail').textContent='Machine heard: '+a.heard+(a.prism==null?'':' · Judge: '+Math.round(a.prism*100)+'% cracked');}catch(e){alert(e.message)}
+ $('go').disabled=false;$('go').textContent='SABOTAGE IT'};
+async function book(){const rows=await(await fetch('/book')).json();$('book').replaceChildren(...rows.map(r=>{const li=document.createElement('li');li.textContent=r.verdict.replace('_',' ')+' · '+r.lang+' · '+r.text+' ';const au=document.createElement('audio');au.controls=true;au.preload='none';au.src='/audio/'+r.id+'.wav';li.append(au);return li}))}
+const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob)});
+async function power(btn,url,body){const b=$(btn),old=b.textContent;b.disabled=true;b.textContent='Working...';
+ try{$('text').value=(await post(url,{lang:$('lang').value,...body})).text}catch(e){alert(e.message)}b.disabled=false;b.textContent=old}
+$('tr').onclick=()=>power('tr','/translate',{text:$('text').value});
+$('mean').onclick=()=>power('mean','/nastier',{text:$('text').value});
+$('snapb').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(f)power('snapb','/snap',{name:f.name,type:f.type,file:await b64(f)});$('file').value=''};
+let rec;$('mic').onclick=async()=>{if(rec){rec.stop();return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>parts.push(e.data);
+ rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());rec=null;$('mic').textContent='🎙️ Speak it';power('mic','/dictate',{file:await b64(new Blob(parts))})};
+ rec.start();$('mic').textContent='⏹️ Stop (under 30s)'}catch(e){alert('Microphone: '+e.message)}};
+book();
+</script>
