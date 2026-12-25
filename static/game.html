@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nice Try</title>
+<style>body{font:18px system-ui;background:#f4ecd8;color:#3a0d08;max-width:520px;margin:auto;padding:16px}
+h1{font:900 56px Impact,sans-serif;color:#8a1c0e;text-shadow:3px 3px #f2b134;margin:8px 0}
+button,select,textarea{font:inherit;padding:10px 14px;margin:4px 2px;border:3px solid #3a0d08;border-radius:10px;background:#fff}
+button{background:#f2b134;font-weight:700;cursor:pointer}textarea{width:92%}meter{width:100%;height:24px}
+.them{background:#8a1c0e;color:#fff;padding:12px;border-radius:12px;margin:8px 0}.me{text-align:right;margin:8px 0}
+#end{font:900 40px Impact,sans-serif;text-align:center}</style>
+<h1>NICE TRY</h1><p>You're caught. Three replies to talk your way out.</p>
+<div id=menu><select id=lang></select> <span id=scenes></span></div>
+<p>Heat<meter id=heat min=0 max=100 value=50></meter></p><div id=log></div><div id=end></div>
+<div id=play hidden><textarea id=say rows=2 placeholder="your excuse..."></textarea><br>
+<button id=mic>Speak it</button><button id=send>Send</button></div>
+<p><button id=bad hidden>That sounded wrong</button> <span id=status></span></p><audio id=au></audio>
+<script>
+const $=i=>document.getElementById(i);let session,last,rec,busy=false;
+async function post(p,d){const r=await fetch(p,{method:"POST",body:JSON.stringify({lang:$("lang").value,...d})});
+ const j=await r.json();if(j.error)throw Error(j.error);return j}
+function bubble(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;$("log").append(d)}
+function hear(x){bubble("them",x.say);last=x.audio;$("bad").hidden=false;$("au").src="/audio/"+x.audio+".wav";$("au").play().catch(()=>{})}
+async function run(f){if(busy)return;busy=true;$("status").textContent="loading...";
+ try{await f();$("status").textContent=""}catch(e){$("status").textContent=e.message}busy=false}
+fetch("/config").then(r=>r.json()).then(c=>c.langs.forEach(l=>$("lang").add(new Option(l,l))));
+fetch("/game/scenes").then(r=>r.json()).then(list=>list.forEach(s=>{const b=document.createElement("button");b.textContent=s.name;
+ b.onclick=()=>run(async()=>{$("log").textContent=$("end").textContent="";$("heat").value=50;
+  const x=await post("/game/start",{scene:s.id});session=x.session;$("play").hidden=false;hear(x)});$("scenes").append(b)}));
+$("send").onclick=()=>run(async()=>{const t=$("say").value.trim();if(!t)return;const x=await post("/game/reply",{session,text:t});
+ bubble("me",t);$("say").value="";$("heat").value=x.anger;hear(x);
+ if(x.done){$("play").hidden=true;$("end").textContent=x.verdict.toUpperCase()+"! "+x.roast}});
+$("bad").onclick=()=>run(async()=>{const x=await post("/game/flag",{audio:last,problem:"sounded wrong"});
+ bubble("me","saved. it heard: "+x.heard)});
+$("mic").onclick=async()=>{if(rec){rec.stop();return}
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];rec=new MediaRecorder(stream);
+ rec.ondataavailable=e=>parts.push(e.data);
+ rec.onstop=()=>{rec=null;$("mic").textContent="Speak it";stream.getTracks().forEach(t=>t.stop());
+  const fr=new FileReader();fr.onload=()=>run(async()=>{$("say").value=(await post("/dictate",{file:fr.result.split(",")[1]})).text});
+  fr.readAsDataURL(new Blob(parts,{type:"audio/webm"}))};
+ rec.start();$("mic").textContent="Stop"};
+</script>
