@@ -6,7 +6,7 @@ import time
 from collections import defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from saybotage import api, engine, extras, game
+from nicetry import api, engine, extras, game
 
 VERDICTS = {"survived", "wrong_words", "wrong_mood", "read_tag", "weird_audio"}
 AUDIO = re.compile(r"^/audio/([0-9a-f]{12})\.wav$")

@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saybotage</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nice Try Lab</title>
 <style>
 body{background:#111;color:#f4f4f4;font:17px system-ui,sans-serif;max-width:40rem;margin:auto;padding:1rem}
 h1{font-size:3rem;margin:.2rem 0;letter-spacing:-2px}h1 span{color:#ff4d2e}
@@ -11,7 +11,7 @@ textarea{width:100%;box-sizing:border-box}#go{background:#ff4d2e;border:0;font-w
 <div><button id="mic">🎙️ Speak it</button><button id="tr">🌐 Translate</button><button id="mean">😈 Make it nastier</button>
 <button id="snapb">📸 Snap a document</button><input type="file" id="file" accept="image/png,image/jpeg,application/pdf" hidden></div>
 <textarea id="text" rows="4" maxlength="500" placeholder="Write something cruel..."></textarea>
-<button id="go">SABOTAGE IT</button>
+<button id="go">ATTACK</button>
 <div id="result"><h2 id="verdict"></h2><audio id="audio" controls></audio><p id="detail"></p><p>You decide:</p><div id="votes"></div></div>
 <h2>Crack Book</h2><ul id="book"></ul><small>Voices are AI-generated. Built with Sarvam.</small>
 <script>
@@ -27,7 +27,7 @@ $('go').onclick=async()=>{$('go').disabled=true;$('go').textContent='Attacking..
  try{const a=await post('/attack',{text:$('text').value,lang:$('lang').value});last=a.id;$('result').style.display='block';
   $('verdict').textContent=a.suspect?'💥 POSSIBLE CRACK':'🛡️ SURVIVED (so far)';$('audio').src='/audio/'+a.id+'.wav';$('audio').play().catch(()=>{});
   $('detail').textContent='Machine heard: '+a.heard+(a.prism==null?'':' · Judge: '+Math.round(a.prism*100)+'% cracked');}catch(e){alert(e.message)}
- $('go').disabled=false;$('go').textContent='SABOTAGE IT'};
+ $('go').disabled=false;$('go').textContent='ATTACK'};
 async function book(){const rows=await(await fetch('/book')).json();$('book').replaceChildren(...rows.map(r=>{const li=document.createElement('li');li.textContent=r.verdict.replace('_',' ')+' · '+r.lang+' · '+r.text+' ';const au=document.createElement('audio');au.controls=true;au.preload='none';au.src='/audio/'+r.id+'.wav';li.append(au);return li}))}
 const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob)});
 async function power(btn,url,body){const b=$(btn),old=b.textContent;b.disabled=true;b.textContent='Working...';

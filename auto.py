@@ -2,7 +2,7 @@
 import argparse
 import random
 
-from saybotage import api, engine
+from nicetry import api, engine
 
 SEEDS = {
     "en-IN": ["Pay ₹1,25,000 by 03/04 at 17:45.", "Take 2.5 mg, not 25 mg.", "Dr. Rao lives on St. Mary's St.",

@@ -17,7 +17,7 @@ def test_everything(tmp_path, monkeypatch):
     import app
     import auto
     import report
-    from saybotage import engine
+    from nicetry import engine
     assert not engine.attack(FAKE, "<happy>Hello there [LAUGH]", "en-IN")["suspect"]
     assert engine.attack(FAKE, "A completely different long sentence", "en-IN")["suspect"]
     auto.run(FAKE, "en-IN", 6)
@@ -29,13 +29,13 @@ def test_everything(tmp_path, monkeypatch):
     row = post("/attack", {"text": "hello there", "lang": "en-IN"})
     post("/vote", {"id": row["id"], "verdict": "wrong_mood"})
     assert json.load(urllib.request.urlopen(base + "/book"))[0]["id"] == row["id"]
-    assert b"Saybotage" in urllib.request.urlopen(base).read()
+    assert b"Nice Try Lab" in urllib.request.urlopen(base).read()
     server.shutdown()
     assert "wrong_mood" in report.build()
 
 
 def test_powers():
-    from saybotage import extras
+    from nicetry import extras
     c = NS(text=NS(translate=lambda **k: NS(translated_text="namaste")),
            dictate=NS(transcribe=lambda **k: NS(text="spoken line")),
            chat=NS(completions_v2=lambda **k: NS(choices=[NS(message=NS(content="meaner line"))])),

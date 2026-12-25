@@ -63,7 +63,7 @@ def build(paths):
 
 
 def main(redo=False):
-    from saybotage import api, game
+    from nicetry import api, game
     c, paths = None, []
     os.makedirs("audio/teaser", exist_ok=True)
     for n, (mood, line) in enumerate(SHOTS):

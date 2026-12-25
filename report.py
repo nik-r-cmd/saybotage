@@ -1,7 +1,7 @@
 import os
 from collections import Counter
 
-from saybotage import engine
+from nicetry import engine
 
 
 def build():

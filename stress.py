@@ -8,7 +8,7 @@ import html
 import json
 import os
 
-from saybotage import api, engine
+from nicetry import api, engine
 
 
 def battery():
