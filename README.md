@@ -1,6 +1,6 @@
 # Nice Try
 
-You're caught, and an AI is furious. You get three replies to talk your way out.
+A party game. Bhonpu, a petty truck horn, has caught you, and you get three replies to talk your way out. Pass the phone; the best excuse wins.
 
 It listens to your excuse, argues back, and its voice changes with its mood. At the end you are **forgiven** or **cooked**.
 

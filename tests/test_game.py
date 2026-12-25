@@ -13,7 +13,7 @@ FAKE = NS(text_to_speech=NS(convert=lambda **k: (said.append(k["text"]), NS(audi
 def test_round(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     from saybotage import game
-    first = game.start(FAKE, "mom", "hi-IN")
+    first = game.start(FAKE, "omw", "hi-IN")
     assert first["say"] == "translated opener"
     for turn in (1, 2, 3):
         r = game.reply(FAKE, first["session"], "bus was late")

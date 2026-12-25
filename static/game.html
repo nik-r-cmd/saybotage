@@ -5,14 +5,15 @@ button,select,textarea{font:inherit;padding:10px 14px;margin:4px 2px;border:3px 
 button{background:#f2b134;font-weight:700;cursor:pointer}textarea{width:92%}meter{width:100%;height:24px}
 .them{background:#8a1c0e;color:#fff;padding:12px;border-radius:12px;margin:8px 0}.me{text-align:right;margin:8px 0}
 #end{font:900 40px Impact,sans-serif;text-align:center}</style>
-<h1>NICE TRY</h1><p>You're caught. Three replies to talk your way out.</p>
+<h1>NICE TRY</h1><p>Bhonpu caught you. Three replies. Pass the phone, best excuse wins.</p>
+<input id=who placeholder="your name">
 <div id=menu><select id=lang></select> <span id=scenes></span></div>
-<p>Heat<meter id=heat min=0 max=100 value=50></meter></p><div id=log></div><div id=end></div>
+<p>Heat<meter id=heat min=0 max=100 value=50></meter></p><div id=log></div><div id=end></div><ol id=board></ol>
 <div id=play hidden><textarea id=say rows=2 placeholder="your excuse..."></textarea><br>
 <button id=mic>Speak it</button><button id=send>Send</button></div>
 <p><button id=bad hidden>That sounded wrong</button> <span id=status></span></p><audio id=au></audio>
 <script>
-const $=i=>document.getElementById(i);let session,last,rec,busy=false;
+const $=i=>document.getElementById(i);let session,last,rec,busy=false,scores=[];
 async function post(p,d){const r=await fetch(p,{method:"POST",body:JSON.stringify({lang:$("lang").value,...d})});
  const j=await r.json();if(j.error)throw Error(j.error);return j}
 function bubble(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;$("log").append(d)}
@@ -25,7 +26,9 @@ fetch("/game/scenes").then(r=>r.json()).then(list=>list.forEach(s=>{const b=docu
   const x=await post("/game/start",{scene:s.id});session=x.session;$("play").hidden=false;hear(x)});$("scenes").append(b)}));
 $("send").onclick=()=>run(async()=>{const t=$("say").value.trim();if(!t)return;const x=await post("/game/reply",{session,text:t});
  bubble("me",t);$("say").value="";$("heat").value=x.anger;hear(x);
- if(x.done){$("play").hidden=true;$("end").textContent=x.verdict.toUpperCase()+"! "+x.roast}});
+ if(x.done){$("play").hidden=true;$("end").textContent=x.verdict.toUpperCase()+"! "+x.roast;
+  scores.push([Math.round(x.odds*100),$("who").value||"player "+(scores.length+1)]);scores.sort((a,b)=>b[0]-a[0]);
+  $("board").textContent="";for(const[n,w]of scores){const li=document.createElement("li");li.textContent=w+": "+n+"%";$("board").append(li)}}});
 $("bad").onclick=()=>run(async()=>{const x=await post("/game/flag",{audio:last,problem:"sounded wrong"});
  bubble("me","saved. it heard: "+x.heard)});
 $("mic").onclick=async()=>{if(rec){rec.stop();return}
